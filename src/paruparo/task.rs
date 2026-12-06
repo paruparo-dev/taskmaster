@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use strum_macros::EnumIter;
 
-use crate::paruparo::combo_box::MyComboBoxOption;
+use crate::paruparo::my_combo_box::MyComboBoxOption;
 
 #[derive(Default, Clone, Copy, PartialEq)]
 pub struct TaskId(u64);

@@ -1,3 +1,4 @@
-pub mod combo_box;
+pub mod framed_label;
+pub mod my_combo_box;
 pub mod task;
 pub mod tasks_app;

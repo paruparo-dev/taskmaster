@@ -4,7 +4,8 @@ use eframe::egui::{
 };
 
 use crate::paruparo::{
-    combo_box::{MyComboBox, MyComboBoxOption},
+    framed_label::FramedLabel,
+    my_combo_box::{MyComboBox, MyComboBoxOption},
     task::{Task, TaskId, TaskPriority, TaskStatus},
 };
 
@@ -27,11 +28,6 @@ impl TasksApp {
     const BUTTON_HEIGHT: f32 = 30.0;
     const BUTTON_SIZE: Vec2 = vec2(Self::BUTTON_WIDTH, Self::BUTTON_HEIGHT);
     const BUTTON_COLOR: Color32 = Color32::from_gray(30);
-    // FRAMED LABEL
-    const FRAMED_LABEL_WIDTH: f32 = 30.0;
-    const FRAMED_LABEL_HEIGHT: f32 = 30.0;
-    const FRAMED_LABEL_SIZE: Vec2 = vec2(Self::FRAMED_LABEL_WIDTH, Self::FRAMED_LABEL_HEIGHT);
-    const FRAMED_LABEL_COLOR: Color32 = Color32::from_gray(30);
     pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
         Self::default()
     }
@@ -54,9 +50,9 @@ impl TasksApp {
     pub fn delete_task<'a>(&mut self, id: &'a TaskId) {
         self.tasks.retain(|t| &t.id != id);
     }
-    // pub fn get_task_by_id<'a>(&self, id: &'a task::TaskId) -> Option<&task::Task> {
-    //     self.tasks.iter().find(|t| &t.id == id)
-    // }
+    pub fn get_task_count(&self) -> usize {
+        self.tasks.len()
+    }
 }
 
 impl eframe::App for TasksApp {
@@ -86,23 +82,33 @@ impl eframe::App for TasksApp {
                                 self.opened_task_id = None;
                             }
                             // OPENED TASK FRAMED LABEL
-                            Frame::new()
-                                .fill(Self::BUTTON_COLOR)
-                                .corner_radius(0)
-                                .show(ui, |ui| {
-                                    ui.add_sized(
-                                        [ui.available_width(), Self::FRAMED_LABEL_HEIGHT],
-                                        Label::new(
-                                            RichText::new(&task.title).color(Color32::WHITE),
-                                        ),
-                                    );
-                                });
+                            FramedLabel::new(&task.title)
+                                .inner_margin(Margin::symmetric(8, 0))
+                                .show(ui);
                         },
                     );
                 });
             } else {
                 // TASKS LIST PANEL
                 ui.vertical(|ui| {
+                    // TASKS LIST TOP BAR
+                    ui.allocate_ui_with_layout(
+                        vec2(ui.available_width(), 30.0),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            FramedLabel::new(format!("Tasks: {}", self.tasks.len()))
+                                .inner_margin(Margin::symmetric(8, 0))
+                                .show(ui);
+                            let add_task_button = ui.add_sized(
+                                Self::BUTTON_SIZE,
+                                Button::new("Add task")
+                                    .fill(Self::BUTTON_COLOR)
+                                    .corner_radius(0),
+                            );
+                        },
+                    );
+                    ui.add(Separator::default().spacing(1.0));
+                    // TASK ITEMS
                     for task in &mut self.tasks {
                         // TASK ITEM
                         ui.allocate_ui_with_layout(
@@ -134,18 +140,21 @@ impl eframe::App for TasksApp {
                                     .show(ui, &mut task.priority);
                                 ui.add(Separator::default().spacing(1.0));
                                 // TASK PRIORITY FRAMED LABEL
-                                Frame::new()
-                                    .fill(Self::FRAMED_LABEL_COLOR)
-                                    .corner_radius(0)
-                                    .inner_margin(Margin::symmetric(10, 0))
-                                    .show(ui, |ui| {
-                                        ui.add_sized(
-                                            Self::FRAMED_LABEL_SIZE,
-                                            Label::new(
-                                                RichText::new("Priority:").color(Color32::WHITE),
-                                            ),
-                                        );
-                                    });
+                                FramedLabel::new("Priority:")
+                                    .inner_margin(Margin::symmetric(8, 0))
+                                    .show(ui);
+                                // Frame::new()
+                                //     .fill(Self::FRAMED_LABEL_COLOR)
+                                //     .corner_radius(0)
+                                //     .inner_margin(Margin::symmetric(10, 0))
+                                //     .show(ui, |ui| {
+                                //         ui.add_sized(
+                                //             Self::FRAMED_LABEL_SIZE,
+                                //             Label::new(
+                                //                 RichText::new("Priority:").color(Color32::WHITE),
+                                //             ),
+                                //         );
+                                //     });
                                 ui.add(Separator::default().spacing(1.0));
                                 // TASK STATUS COMBO BOX
                                 MyComboBox::new(format!("task_status_{}", task.id))
@@ -162,18 +171,21 @@ impl eframe::App for TasksApp {
 
                                 ui.add(Separator::default().spacing(1.0));
                                 // TASK STATUS FRAMED LABEL
-                                Frame::new()
-                                    .fill(Self::FRAMED_LABEL_COLOR)
-                                    .corner_radius(0)
-                                    .inner_margin(Margin::symmetric(10, 0))
-                                    .show(ui, |ui| {
-                                        ui.add_sized(
-                                            Self::FRAMED_LABEL_SIZE,
-                                            Label::new(
-                                                RichText::new("Status:").color(Color32::WHITE),
-                                            ),
-                                        );
-                                    });
+                                FramedLabel::new("Status:")
+                                    .inner_margin(Margin::symmetric(8, 0))
+                                    .show(ui);
+                                // Frame::new()
+                                //     .fill(Self::FRAMED_LABEL_COLOR)
+                                //     .corner_radius(0)
+                                //     .inner_margin(Margin::symmetric(10, 0))
+                                //     .show(ui, |ui| {
+                                //         ui.add_sized(
+                                //             Self::FRAMED_LABEL_SIZE,
+                                //             Label::new(
+                                //                 RichText::new("Status:").color(Color32::WHITE),
+                                //             ),
+                                //         );
+                                //     });
                                 ui.add(Separator::default().spacing(1.0));
                                 // OPEN TASK BUTTON
                                 let open_task_button = ui.add_sized(
