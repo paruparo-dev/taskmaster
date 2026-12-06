@@ -9,10 +9,50 @@ impl Display for TaskId {
     }
 }
 
+#[derive(Default, PartialEq)]
+pub enum TaskStatus {
+    #[default]
+    Planned,
+    InProgress,
+    Completed,
+}
+
+impl TaskStatus {
+    #[allow(unused)]
+    pub fn as_str<'a>(&self) -> &'a str {
+        match self {
+            TaskStatus::Planned => "Planned",
+            TaskStatus::InProgress => "In Progress",
+            TaskStatus::Completed => "Completed",
+        }
+    }
+}
+
+#[derive(Default, PartialEq)]
+pub enum TaskPriority {
+    Low,
+    #[default]
+    Normal,
+    High,
+}
+
+impl TaskPriority {
+    #[allow(unused)]
+    pub fn as_str<'a>(&self) -> &'a str {
+        match self {
+            TaskPriority::Low => "Low",
+            TaskPriority::Normal => "Normal",
+            TaskPriority::High => "High",
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct Task {
     pub id: TaskId,
     pub title: String,
+    pub status: TaskStatus,
+    pub priority: TaskPriority,
 }
 
 impl Task {
@@ -25,6 +65,16 @@ impl Task {
     }
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = title.into();
+        self
+    }
+    #[allow(unused)]
+    pub fn status(mut self, status: TaskStatus) -> Self {
+        self.status = status;
+        self
+    }
+    #[allow(unused)]
+    pub fn priority(mut self, priority: TaskPriority) -> Self {
+        self.priority = priority;
         self
     }
 }
