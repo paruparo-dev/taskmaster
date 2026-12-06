@@ -1,9 +1,12 @@
 use eframe::egui::{
-    Align, Button, CentralPanel, Color32, ComboBox, Context, CornerRadius, Frame, Label, Layout,
-    Margin, RichText, Sense, Separator, Ui, Vec2, style::StyleModifier, vec2,
+    Align, Button, CentralPanel, Color32, Context, CornerRadius, Frame, Label, Layout, Margin,
+    RichText, Sense, Separator, Ui, Vec2, style::StyleModifier, vec2,
 };
 
-use crate::paruparo::task::{Task, TaskId, TaskPriority, TaskStatus};
+use crate::paruparo::{
+    combo_box::{MyComboBox, MyComboBoxOption},
+    task::{Task, TaskId, TaskPriority, TaskStatus},
+};
 
 #[derive(Default)]
 pub struct TasksApp {
@@ -13,6 +16,7 @@ pub struct TasksApp {
     task_id_to_delete: Option<TaskId>,
 }
 
+#[allow(dead_code)]
 impl TasksApp {
     // MAIN APP
     const MAIN_BG_COLOR: Color32 = Color32::BLACK;
@@ -117,46 +121,17 @@ impl eframe::App for TasksApp {
                                 }
                                 ui.add(Separator::default().spacing(1.0));
                                 // TASK PRIORITY COMBO BOX
-                                ui.scope(|ui| {
-                                    let radius = CornerRadius::same(0);
-                                    ui.visuals_mut().widgets.inactive.corner_radius = radius;
-                                    ui.visuals_mut().widgets.hovered.corner_radius = radius;
-                                    ui.visuals_mut().widgets.active.corner_radius = radius;
-                                    ui.visuals_mut().widgets.open.corner_radius = radius;
-                                    ui.visuals_mut().widgets.inactive.weak_bg_fill =
-                                        Self::BUTTON_COLOR;
-                                    ui.style_mut().spacing.interact_size = Self::BUTTON_SIZE;
-                                    ComboBox::from_id_salt(format!("task_{}_priority", task.id))
-                                        .selected_text(task.priority.as_str())
-                                        .popup_style(StyleModifier::new(|s| {
-                                            s.visuals.menu_corner_radius = CornerRadius::same(0);
-                                            s.spacing.menu_margin = Margin::ZERO;
-                                            s.spacing.item_spacing = Vec2::ZERO;
-                                            // s.spacing.interact_size = Self::BUTTON_SIZE;
-                                        }))
-                                        .show_ui(ui, |ui| {
-                                            ui.visuals_mut().widgets.inactive.corner_radius =
-                                                radius;
-                                            ui.visuals_mut().widgets.hovered.corner_radius = radius;
-                                            ui.visuals_mut().widgets.active.corner_radius = radius;
-                                            ui.visuals_mut().widgets.open.corner_radius = radius;
-                                            ui.selectable_value(
-                                                &mut task.priority,
-                                                TaskPriority::Low,
-                                                TaskPriority::Low.as_str(),
-                                            );
-                                            ui.selectable_value(
-                                                &mut task.priority,
-                                                TaskPriority::Normal,
-                                                TaskPriority::Normal.as_str(),
-                                            );
-                                            ui.selectable_value(
-                                                &mut task.priority,
-                                                TaskPriority::High,
-                                                TaskPriority::High.as_str(),
-                                            );
-                                        });
-                                });
+                                MyComboBox::new(format!("task_priority_{}", task.id))
+                                    .size(Self::BUTTON_SIZE)
+                                    .corner_radius(CornerRadius::ZERO)
+                                    .bg_fill(Self::BUTTON_COLOR)
+                                    .popup_style(StyleModifier::new(|s| {
+                                        s.visuals.menu_corner_radius = CornerRadius::ZERO;
+                                        s.spacing.menu_margin = Margin::ZERO;
+                                        s.spacing.item_spacing = Vec2::ZERO;
+                                    }))
+                                    .options(TaskPriority::all())
+                                    .show(ui, &mut task.priority);
                                 ui.add(Separator::default().spacing(1.0));
                                 // TASK PRIORITY FRAMED LABEL
                                 Frame::new()
@@ -173,46 +148,18 @@ impl eframe::App for TasksApp {
                                     });
                                 ui.add(Separator::default().spacing(1.0));
                                 // TASK STATUS COMBO BOX
-                                ui.scope(|ui| {
-                                    let radius = CornerRadius::same(0);
-                                    ui.visuals_mut().widgets.inactive.corner_radius = radius;
-                                    ui.visuals_mut().widgets.hovered.corner_radius = radius;
-                                    ui.visuals_mut().widgets.active.corner_radius = radius;
-                                    ui.visuals_mut().widgets.open.corner_radius = radius;
-                                    ui.visuals_mut().widgets.inactive.weak_bg_fill =
-                                        Self::BUTTON_COLOR;
-                                    ui.style_mut().spacing.interact_size.y = Self::BUTTON_HEIGHT;
-                                    ComboBox::from_id_salt(format!("task_{}_status", task.id))
-                                        .selected_text(task.status.as_str())
-                                        .popup_style(StyleModifier::new(|s| {
-                                            s.visuals.menu_corner_radius = CornerRadius::same(0);
-                                            s.spacing.menu_margin = Margin::ZERO;
-                                            s.spacing.item_spacing = Vec2::ZERO;
-                                            // s.spacing.interact_size = Self::BUTTON_SIZE;
-                                        }))
-                                        .show_ui(ui, |ui| {
-                                            ui.visuals_mut().widgets.inactive.corner_radius =
-                                                radius;
-                                            ui.visuals_mut().widgets.hovered.corner_radius = radius;
-                                            ui.visuals_mut().widgets.active.corner_radius = radius;
-                                            ui.visuals_mut().widgets.open.corner_radius = radius;
-                                            ui.selectable_value(
-                                                &mut task.status,
-                                                TaskStatus::Planned,
-                                                TaskStatus::Planned.as_str(),
-                                            );
-                                            ui.selectable_value(
-                                                &mut task.status,
-                                                TaskStatus::InProgress,
-                                                TaskStatus::InProgress.as_str(),
-                                            );
-                                            ui.selectable_value(
-                                                &mut task.status,
-                                                TaskStatus::Completed,
-                                                TaskStatus::Completed.as_str(),
-                                            );
-                                        });
-                                });
+                                MyComboBox::new(format!("task_status_{}", task.id))
+                                    .size(Self::BUTTON_SIZE)
+                                    .corner_radius(CornerRadius::ZERO)
+                                    .bg_fill(Self::BUTTON_COLOR)
+                                    .popup_style(StyleModifier::new(|s| {
+                                        s.visuals.menu_corner_radius = CornerRadius::ZERO;
+                                        s.spacing.menu_margin = Margin::ZERO;
+                                        s.spacing.item_spacing = Vec2::ZERO;
+                                    }))
+                                    .options(TaskStatus::all())
+                                    .show(ui, &mut task.status);
+
                                 ui.add(Separator::default().spacing(1.0));
                                 // TASK STATUS FRAMED LABEL
                                 Frame::new()

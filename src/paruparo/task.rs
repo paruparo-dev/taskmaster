@@ -1,5 +1,9 @@
 use std::fmt::Display;
 
+use strum_macros::EnumIter;
+
+use crate::paruparo::combo_box::MyComboBoxOption;
+
 #[derive(Default, Clone, Copy, PartialEq)]
 pub struct TaskId(u64);
 
@@ -9,7 +13,7 @@ impl Display for TaskId {
     }
 }
 
-#[derive(Default, PartialEq)]
+#[derive(Default, PartialEq, Clone, EnumIter)]
 pub enum TaskStatus {
     #[default]
     Planned,
@@ -17,9 +21,8 @@ pub enum TaskStatus {
     Completed,
 }
 
-impl TaskStatus {
-    #[allow(unused)]
-    pub fn as_str<'a>(&self) -> &'a str {
+impl MyComboBoxOption for TaskStatus {
+    fn as_str<'a>(&self) -> &'a str {
         match self {
             TaskStatus::Planned => "Planned",
             TaskStatus::InProgress => "In Progress",
@@ -28,7 +31,7 @@ impl TaskStatus {
     }
 }
 
-#[derive(Default, PartialEq)]
+#[derive(Default, PartialEq, Clone, EnumIter)]
 pub enum TaskPriority {
     Low,
     #[default]
@@ -36,9 +39,8 @@ pub enum TaskPriority {
     High,
 }
 
-impl TaskPriority {
-    #[allow(unused)]
-    pub fn as_str<'a>(&self) -> &'a str {
+impl MyComboBoxOption for TaskPriority {
+    fn as_str<'a>(&self) -> &'a str {
         match self {
             TaskPriority::Low => "Low",
             TaskPriority::Normal => "Normal",
@@ -55,6 +57,7 @@ pub struct Task {
     pub priority: TaskPriority,
 }
 
+#[allow(dead_code)]
 impl Task {
     pub fn new() -> Self {
         Self::default()
@@ -67,12 +70,10 @@ impl Task {
         self.title = title.into();
         self
     }
-    #[allow(unused)]
     pub fn status(mut self, status: TaskStatus) -> Self {
         self.status = status;
         self
     }
-    #[allow(unused)]
     pub fn priority(mut self, priority: TaskPriority) -> Self {
         self.priority = priority;
         self
