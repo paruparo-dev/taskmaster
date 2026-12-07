@@ -28,4 +28,3 @@ rustc-ice-*.txt
 
 # rust-analyzer
 .rustfmt.toml
-crates/taskmaster-iced/.zed/
