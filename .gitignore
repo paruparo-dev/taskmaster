@@ -24,7 +24,8 @@ rustc-ice-*.txt
 #.idea/
 
 # Zed
-.zed/
+**/.zed/*
+!**/.zed/tasks.json
 
 # rust-analyzer
 .rustfmt.toml

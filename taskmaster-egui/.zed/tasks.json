@@ -1,0 +1,10 @@
+[
+	{
+		"label": "Cargo: Run",
+		"command": "cargo run",
+		"allow_concurrent_runs": false,
+		"use_new_terminal": false,
+		"reveal": "no_focus",
+		"hide": "on_success",
+	}
+]
