@@ -70,7 +70,7 @@ impl FramedButton {
 		self.sense = sense;
 		self
 	}
-	pub fn show(&mut self, ui: &mut Ui) -> Response {
+	pub fn show(&self, ui: &mut Ui) -> Response {
 		ui.add_sized(
 			self.size,
 			Button::new(&self.center_text)

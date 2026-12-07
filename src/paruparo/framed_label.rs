@@ -52,10 +52,10 @@ impl FramedLabel {
 		self.corner_radius = corner_radius;
 		self
 	}
-	pub fn halign(mut self, halign: Align) -> Self {
-		self.halign = halign;
-		self
-	}
+	// pub fn halign(mut self, halign: Align) -> Self {
+	// 	self.halign = halign;
+	// 	self
+	// }
 	pub fn inner_margin(mut self, inner_margin: Margin) -> Self {
 		self.inner_margin = inner_margin;
 		self

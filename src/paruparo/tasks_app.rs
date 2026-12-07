@@ -4,6 +4,7 @@ use eframe::egui::{
 };
 
 use crate::paruparo::{
+	add_task_modal::AddTaskModal,
 	framed_button::FramedButton,
 	framed_label::FramedLabel,
 	my_combo_box::{MyComboBox, MyComboBoxOption},
@@ -16,6 +17,7 @@ pub struct TasksApp {
 	next_task_id: u64,
 	opened_task_id: Option<TaskId>,
 	task_id_to_delete: Option<TaskId>,
+	add_task_modal: AddTaskModal,
 }
 
 #[allow(dead_code)]
@@ -40,8 +42,11 @@ impl TasksApp {
 	}
 	pub fn add_task(&mut self, title: impl Into<String>) {
 		self.next_task_id += 1;
-		self.tasks
-			.push(Task::new().id(self.next_task_id).title(title));
+		self.tasks.push(
+			Task::new()
+				.id(self.next_task_id)
+				.title(title.into().to_owned()),
+		);
 	}
 	pub fn delete_task<'a>(&mut self, id: &'a TaskId) {
 		self.tasks.retain(|t| &t.id != id);
@@ -53,8 +58,8 @@ impl TasksApp {
 
 impl eframe::App for TasksApp {
 	fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
-		ui.spacing_mut().item_spacing = Vec2::ZERO;
 		CentralPanel::default().frame(Frame::NONE).show(ui, |ui| {
+			ui.spacing_mut().item_spacing = Vec2::ZERO;
 			if let Some(task) = self
 				.tasks
 				.iter()
@@ -68,10 +73,11 @@ impl eframe::App for TasksApp {
 						if FramedButton::new().center_text("Return").show(ui).clicked() {
 							self.opened_task_id = None;
 						}
+						ui.add(Separator::default().spacing(1.0));
 						// OPENED TASK FRAMED LABEL
 						FramedLabel::new(&task.title)
 							.width(ui.available_width())
-							.halign(Align::LEFT)
+							// .halign(Align::LEFT)
 							// .inner_margin(Margin::symmetric(8, 0))
 							.show(ui);
 					});
@@ -80,15 +86,19 @@ impl eframe::App for TasksApp {
 				// TASKS LIST PANEL
 				ui.vertical(|ui| {
 					// TASKS LIST TOP BAR
-					ui.with_layout(Layout::left_to_right(Align::TOP), |ui| {
+					ui.horizontal(|ui| {
 						FramedLabel::new(format!("Tasks: {}", self.tasks.len()))
 							.inner_margin(Margin::symmetric(8, 0))
 							.show(ui);
+						ui.add(Separator::default().spacing(1.0));
 						if FramedButton::new()
 							.center_text("Add task")
 							.show(ui)
 							.clicked()
-						{}
+						{
+							self.add_task_modal.open();
+						}
+						ui.add(Separator::default().spacing(1.0));
 					});
 					ui.add(Separator::default().spacing(1.0));
 					// TASK ITEMS
@@ -149,6 +159,10 @@ impl eframe::App for TasksApp {
 				});
 			}
 		});
+
+		if let Some(new_title) = self.add_task_modal.show(ui) {
+			self.add_task(new_title);
+		}
 	}
 	fn logic(&mut self, _ctx: &Context, _frame: &mut eframe::Frame) {
 		if let Some(id) = self.task_id_to_delete {
