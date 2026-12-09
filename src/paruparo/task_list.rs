@@ -1,82 +1,84 @@
 use iced::{
-	Alignment, Element, Length, padding,
-	widget::{Button, Column, Container, Row, Text},
+    Alignment, Element, Length, padding,
+    widget::{Column, column, container, row, text},
 };
 
-use crate::{Task, TaskId, minimal_framed_button_style, minimal_framed_container_style};
+use crate::paruparo::{custom, models};
 
 #[derive(Default)]
-pub struct TaskList;
+pub struct Panel {
+    padding: u32,
+}
+
+#[derive(Default)]
+pub enum Request {
+    #[default]
+    None,
+    AddTask,
+    ViewTask(models::Id),
+    DeleteTask(models::Id),
+}
 
 #[derive(Clone)]
 pub enum Message {
-	ViewTaskPressed(TaskId),
-	OpenAddTaskModal,
-	DeleteTaskPressed(TaskId),
+    AddTaskButtonPressed,
+    ViewTaskButtonPressed(models::Id),
+    DeleteTaskButtonPressed(models::Id),
 }
 
-#[allow(dead_code)]
-pub enum Action {
-	None,
-	ViewTask(TaskId),
-	DeleteTask(TaskId),
-	OpenAddTaskModal,
-}
-
-impl TaskList {
-	pub fn update(&mut self, message: Message) -> Action {
-		match message {
-			Message::ViewTaskPressed(id) => Action::ViewTask(id),
-			Message::OpenAddTaskModal => Action::OpenAddTaskModal,
-			Message::DeleteTaskPressed(id) => Action::DeleteTask(id),
-		}
-	}
-
-	pub fn view<'a>(&self, tasks: &'a [Task]) -> Element<'a, Message> {
-		Container::new(Column::with_children([
-			Button::new(
-				Text::new("+")
-					.align_x(Alignment::Center)
-					.align_y(Alignment::Center),
-			)
-			.width(30)
-			.height(30)
-			.padding(padding::horizontal(10))
-			.on_press(Message::OpenAddTaskModal)
-			.style(minimal_framed_button_style)
-			.into(),
-			Column::with_children(tasks.iter().map(|task| {
-				Row::with_children([
-					Container::new(Text::new(&task.id))
-						.center(30)
-						.padding(padding::horizontal(10))
-						.style(minimal_framed_container_style)
-						.into(),
-					Button::new(Text::new(&task.title).align_y(Alignment::Center))
-						.width(Length::Fill)
-						.height(30)
-						.padding(padding::horizontal(10))
-						.on_press(Message::ViewTaskPressed(task.id))
-						.style(minimal_framed_button_style)
-						.into(),
-					Button::new(
-						Text::new("-")
-							.align_x(Alignment::Center)
-							.align_y(Alignment::Center),
-					)
-					.width(30)
-					.height(30)
-					.padding(padding::horizontal(10))
-					.on_press(Message::DeleteTaskPressed(task.id))
-					.style(minimal_framed_button_style)
-					.into(),
-				])
-				.into()
-			}))
-			.into(),
-		]))
-		.align_left(Length::Fill)
-		.align_top(Length::Fill)
-		.into()
-	}
+impl Panel {
+    pub fn update(&mut self, message: Message) -> Request {
+        match message {
+            Message::AddTaskButtonPressed => Request::AddTask,
+            Message::ViewTaskButtonPressed(id) => Request::ViewTask(id),
+            Message::DeleteTaskButtonPressed(id) => Request::DeleteTask(id),
+        }
+    }
+    pub fn view<'a>(&self, tasks: &'a [models::Task]) -> Element<'a, Message> {
+        container(
+            column![
+                row![
+                    custom::framed_button(
+                        text("+")
+                            .align_x(Alignment::Center)
+                            .align_y(Alignment::Center)
+                    )
+                    .width(30)
+                    .height(30)
+                    .padding(10)
+                    .on_press(Message::AddTaskButtonPressed)
+                ]
+                .width(Length::Fill)
+                .spacing(5),
+                Column::with_children(tasks.iter().map(|task| {
+                    row![
+                        custom::frame(text(&task.id))
+                            .center(30)
+                            .padding(padding::horizontal(10)),
+                        custom::framed_button(text(&task.title).align_y(Alignment::Center))
+                            .width(Length::Fill)
+                            .height(30)
+                            .padding(padding::horizontal(10))
+                            .on_press(Message::ViewTaskButtonPressed(task.id)),
+                        custom::framed_button(
+                            text("-")
+                                .align_x(Alignment::Center)
+                                .align_y(Alignment::Center)
+                        )
+                        .width(30)
+                        .height(30)
+                        .padding(padding::horizontal(10))
+                        .on_press(Message::DeleteTaskButtonPressed(task.id))
+                    ]
+                    .spacing(self.padding)
+                    .into()
+                }))
+            ]
+            .width(Length::Fill)
+            .spacing(self.padding),
+        )
+        .center_x(Length::Fill)
+        .align_top(Length::Fill)
+        .into()
+    }
 }

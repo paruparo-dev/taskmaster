@@ -1,99 +1,97 @@
 use iced::{
-	Alignment, Element, Length, padding,
-	widget::{Button, Column, Container, Id, Row, Text, TextInput, operation},
+    Alignment, Element, Length, padding,
+    widget::{Id, column, container, operation, row, text, text_input},
 };
 
-use crate::{minimal_framed_button_style, minimal_framed_container_style};
+use crate::paruparo::custom;
 
-pub struct AddTaskModal {
-	input: String,
+const TEXT_INPUT_ID: Id = Id::new("new_task_title_input");
+
+#[derive(Clone)]
+pub struct Modal {
+    input: String,
 }
 
-const NEW_TASK_TITLE_INPUT_ID: Id = Id::new("new_task_title_input");
+#[derive(Default)]
+pub enum Action {
+    #[default]
+    None,
+    Confirmed(String),
+    Cancelled,
+}
 
 #[derive(Clone)]
 pub enum Message {
-	Confirmed(String),
-	Cancelled,
-	InputChanged(String),
+    InputChanged(String),
+    Submitted(String),
+    Cancelled,
 }
 
-pub enum Action {
-	None,
-	AddTask(String),
-	CloseModal,
-}
-
-impl AddTaskModal {
-	pub fn new() -> (Self, iced::Task<Message>) {
-		(
-			Self {
-				input: String::new(),
-			},
-			operation::focus(NEW_TASK_TITLE_INPUT_ID),
-		)
-	}
-	pub fn update(&mut self, message: Message) -> Action {
-		match message {
-			Message::Confirmed(new_title) => Action::AddTask(new_title),
-			Message::Cancelled => Action::CloseModal,
-			Message::InputChanged(input) => {
-				self.input = input;
-				Action::None
-			}
-		}
-	}
-
-	pub fn view(&self) -> Element<'_, Message> {
-		let can_submit = !self.input.trim().is_empty();
-		Container::new(
-			Column::with_children([
-				Container::new(Text::new("Add New Task"))
-					.center_x(200)
-					.center_y(30)
-					.padding(padding::horizontal(10))
-					// .style(minimal_framed_container)
-					.into(),
-				TextInput::new("New task", &self.input)
-					.id(NEW_TASK_TITLE_INPUT_ID)
-					.on_input(Message::InputChanged)
-					.on_submit_maybe(
-						can_submit.then_some(Message::Confirmed(self.input.to_owned())),
-					)
-					.into(),
-				Row::with_children([
-					Button::new(
-						Text::new("Cancel")
-							.align_x(Alignment::Center)
-							.align_y(Alignment::Center),
-					)
-					.width(Length::FillPortion(2))
-					.height(30)
-					.padding(padding::horizontal(10))
-					.on_press(Message::Cancelled)
-					.style(minimal_framed_button_style)
-					.into(),
-					Button::new(
-						Text::new("Add")
-							.align_x(Alignment::Center)
-							.align_y(Alignment::Center),
-					)
-					.width(Length::FillPortion(2))
-					.height(30)
-					.padding(padding::horizontal(10))
-					.on_press_maybe(can_submit.then_some(Message::Confirmed(self.input.to_owned())))
-					.style(minimal_framed_button_style)
-					.into(),
-				])
-				.spacing(5)
-				.into(),
-			])
-			.spacing(5),
-		)
-		.center_x(Length::Shrink)
-		.center_y(Length::Shrink)
-		.padding(10)
-		.style(minimal_framed_container_style)
-		.into()
-	}
+impl Modal {
+    pub fn open() -> (Self, iced::Task<Message>) {
+        (
+            Self {
+                input: String::new(),
+            },
+            operation::focus(TEXT_INPUT_ID),
+        )
+    }
+    pub fn update(&mut self, message: Message) -> Action {
+        match message {
+            Message::InputChanged(input) => {
+                self.input = input;
+                Action::None
+            }
+            Message::Submitted(new_title) => Action::Confirmed(new_title),
+            Message::Cancelled => Action::Cancelled,
+        }
+    }
+    pub fn view(&self) -> Element<'_, Message> {
+        let can_submit = !self.input.trim().is_empty();
+        custom::frame(
+            column![
+                container(text("Add New Task").align_y(Alignment::Center))
+                    .center_x(Length::Fill)
+                    .padding(padding::horizontal(10)),
+                container(
+                    text_input("New task", &self.input)
+                        .id(TEXT_INPUT_ID)
+                        .width(Length::Fill)
+                        .on_input(Message::InputChanged)
+                        .on_submit_maybe(
+                            can_submit.then_some(Message::Submitted(self.input.to_owned()))
+                        )
+                )
+                .center_x(200),
+                row![
+                    custom::framed_button(
+                        text("Cancel")
+                            .align_x(Alignment::Center)
+                            .align_y(Alignment::Center)
+                    )
+                    .width(Length::FillPortion(2))
+                    .height(30)
+                    .padding(padding::horizontal(10))
+                    .on_press(Message::Cancelled),
+                    custom::framed_button(
+                        text("Add")
+                            .align_x(Alignment::Center)
+                            .align_y(Alignment::Center)
+                    )
+                    .width(Length::FillPortion(2))
+                    .height(30)
+                    .padding(padding::horizontal(10))
+                    .on_press_maybe(
+                        can_submit.then_some(Message::Submitted(self.input.to_owned()))
+                    )
+                ]
+                .spacing(5)
+            ]
+            .spacing(5),
+        )
+        .center_x(Length::Shrink)
+        .center_y(Length::Shrink)
+        .padding(10)
+        .into()
+    }
 }
