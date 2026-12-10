@@ -7,7 +7,7 @@ use crate::paruparo::{add_task_modal, delete_task_modal, models, task_list, task
 
 pub struct App {
     tasks: Vec<models::Task>,
-    cached_tasks: Vec<models::Task>,
+    // cached_tasks: Vec<models::Task>,
     next_task_id: u64,
     active_task_id: Option<models::Id>,
     central_panel: Panel,
@@ -39,7 +39,7 @@ impl App {
     pub fn boot() -> Self {
         Self {
             tasks: Vec::new(),
-            cached_tasks: Vec::new(),
+            // cached_tasks: Vec::new(),
             next_task_id: 1,
             active_task_id: None,
             central_panel: Panel::TaskList,
@@ -64,10 +64,6 @@ impl App {
                 }
                 task_list::Request::DeleteTask(id) => {
                     self.open_modal(Modal::DeleteTask(delete_task_modal::Modal::open(id)));
-                    iced::Task::none()
-                }
-                task_list::Request::SortList => {
-                    self.reload_cached_tasks();
                     iced::Task::none()
                 }
             },
@@ -131,10 +127,7 @@ impl App {
     }
     pub fn view(&self) -> Element<'_, Message> {
         let panel = match self.central_panel {
-            Panel::TaskList => self
-                .task_list
-                .view(&self.cached_tasks)
-                .map(Message::TaskList),
+            Panel::TaskList => self.task_list.view(&self.tasks).map(Message::TaskList),
             Panel::TaskView => {
                 let Some(task) = self
                     .tasks
@@ -168,23 +161,23 @@ impl App {
             title.into(),
         ));
         self.next_task_id += 1;
-        self.reload_cached_tasks();
+        // self.reload_cached_tasks();
     }
     fn delete_task(&mut self, id: models::Id) {
         self.tasks.retain(|task| task.id != id);
-        self.reload_cached_tasks();
+        // self.reload_cached_tasks();
     }
-    fn reload_cached_tasks(&mut self) {
-        self.cached_tasks = self.tasks.clone();
-        match self.task_list.sort_option {
-            task_list::SortOption::Id => {
-                self.cached_tasks.sort_by_key(|task| task.id);
-            }
-            task_list::SortOption::Title => {
-                self.cached_tasks.sort_by(|a, b| a.title.cmp(&b.title));
-            }
-        }
-    }
+    // fn reload_cached_tasks(&mut self) {
+    //     self.cached_tasks = self.tasks.clone();
+    //     match self.task_list.sort_option {
+    //         task_list::SortOption::Id => {
+    //             self.cached_tasks.sort_by_key(|task| task.id);
+    //         }
+    //         task_list::SortOption::Title => {
+    //             self.cached_tasks.sort_by(|a, b| a.title.cmp(&b.title));
+    //         }
+    //     }
+    // }
     fn open_modal(&mut self, modal: Modal) {
         self.active_modal = Some(modal);
     }

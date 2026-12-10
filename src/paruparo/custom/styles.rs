@@ -4,7 +4,7 @@ use iced::{
     widget::{button, container, pick_list},
 };
 
-pub fn framed(_theme: &Theme) -> container::Style {
+pub fn framed_label(_theme: &Theme) -> container::Style {
     container::Style {
         background: Some(Color::from_rgb8(20, 20, 20).into()),
         border: Border {
@@ -18,7 +18,7 @@ pub fn framed(_theme: &Theme) -> container::Style {
 
 pub fn framed_button(theme: &Theme, status: button::Status) -> button::Style {
     use button::Status::*;
-    let frame = framed(theme);
+    let frame = framed_label(theme);
     button::Style {
         background: match status {
             Active => frame.background,
@@ -38,7 +38,7 @@ pub fn framed_button(theme: &Theme, status: button::Status) -> button::Style {
 
 pub fn framed_pick_list(theme: &Theme, status: pick_list::Status) -> pick_list::Style {
     use pick_list::Status::*;
-    let frame = framed(theme);
+    let frame = framed_label(theme);
     let text_color = frame.text_color.unwrap_or(Color::WHITE);
     let background = match status {
         Active => frame.background.unwrap_or(Color::TRANSPARENT.into()),
@@ -54,7 +54,7 @@ pub fn framed_pick_list(theme: &Theme, status: pick_list::Status) -> pick_list::
 }
 
 pub fn framed_menu_style(theme: &Theme) -> menu::Style {
-    let frame = framed(theme);
+    let frame = framed_label(theme);
     let text_color = frame.text_color.unwrap_or(Color::WHITE);
     menu::Style {
         background: frame.background.unwrap_or(Color::TRANSPARENT.into()),

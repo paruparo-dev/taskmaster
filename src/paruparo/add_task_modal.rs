@@ -3,7 +3,7 @@ use iced::{
     widget::{Id, button, column, container, operation, row, text, text_input},
 };
 
-use crate::paruparo::custom::styles;
+use crate::paruparo::custom::{defaults, styles};
 
 const TEXT_INPUT_ID: Id = Id::new("new_task_title_input");
 
@@ -47,15 +47,16 @@ impl Modal {
         }
     }
     pub fn view(&self) -> Element<'_, Message> {
-        // UI PARTS
         let can_submit = !self.input.trim().is_empty();
+        // UI PARTS
         let modal_title = container(text("Add New Task").align_y(Alignment::Center))
             .center_x(Length::Fill)
-            .padding(padding::horizontal(10));
-        let input_field = container(
+            .padding(padding::horizontal(defaults::PADDING));
+        let title_input = container(
             text_input("New task", &self.input)
                 .id(TEXT_INPUT_ID)
                 .width(Length::Fill)
+                .line_height(defaults::TEXT_INPUT_LINE_HEIGHT)
                 .on_input(Message::InputChanged)
                 .on_submit_maybe(can_submit.then_some(Message::Submitted(self.input.to_owned()))),
         )
@@ -66,8 +67,8 @@ impl Modal {
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(30)
-        .padding(padding::horizontal(10))
+        .height(defaults::ELEMENT_HEIGHT)
+        .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::Cancelled);
         let add_button = button(
@@ -76,23 +77,23 @@ impl Modal {
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(30)
-        .padding(padding::horizontal(10))
+        .height(defaults::ELEMENT_HEIGHT)
+        .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press_maybe(can_submit.then_some(Message::Submitted(self.input.to_owned())));
         // UI LAYOUT
         container(
             column![
                 modal_title,
-                input_field,
+                title_input,
                 row![cancel_button, add_button].spacing(5)
             ]
             .spacing(5),
         )
         .center_x(Length::Shrink)
         .center_y(Length::Shrink)
-        .padding(10)
-        .style(styles::framed)
+        .padding(defaults::PADDING)
+        .style(styles::framed_label)
         .into()
     }
 }

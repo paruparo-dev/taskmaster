@@ -3,12 +3,13 @@ use iced::{
     widget::{button, column, container, row, text},
 };
 
-use crate::paruparo::{custom::styles, models};
+use crate::paruparo::{
+    custom::{defaults, styles},
+    models,
+};
 
 #[derive(Default)]
-pub struct Panel {
-    padding: u32,
-}
+pub struct Panel;
 
 #[derive(Default)]
 pub enum Request {
@@ -38,28 +39,28 @@ impl Panel {
                 .align_x(Alignment::Center)
                 .align_y(Alignment::Center),
         )
-        .width(30)
-        .height(30)
-        .padding(padding::horizontal(10))
+        .width(defaults::SYMMETRIC_SIZE)
+        .height(defaults::ELEMENT_HEIGHT)
+        .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::ReturnButtonPressed);
         let task_id_frame = container(text(&task.id))
-            .center(30)
-            .padding(padding::horizontal(10))
-            .style(styles::framed);
+            .center(defaults::SYMMETRIC_SIZE)
+            .padding(padding::horizontal(defaults::PADDING))
+            .style(styles::framed_label);
         let task_title_frame = container(text(&task.title))
             .align_left(Length::Fill)
-            .center_y(30)
-            .padding(padding::horizontal(10))
-            .style(styles::framed);
+            .center_y(defaults::ELEMENT_HEIGHT)
+            .padding(padding::horizontal(defaults::PADDING))
+            .style(styles::framed_label);
         let delete_task_button = button(
             text("-")
                 .align_x(Alignment::Center)
                 .align_y(Alignment::Center),
         )
-        .width(30)
-        .height(30)
-        .padding(padding::horizontal(10))
+        .width(defaults::SYMMETRIC_SIZE)
+        .height(defaults::ELEMENT_HEIGHT)
+        .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::DeleteTaskButtonPressed(task.id));
         // UI LAYOUT
@@ -72,10 +73,10 @@ impl Panel {
                     delete_task_button
                 ]
                 .width(Length::Fill)
-                .spacing(self.padding)
+                .spacing(0)
             ]
             .width(Length::Fill)
-            .spacing(self.padding),
+            .spacing(0),
         )
         .center_x(Length::Fill)
         .align_top(Length::Fill)

@@ -17,10 +17,19 @@ impl<'a> IntoFragment<'a> for &'a Id {
     }
 }
 
+#[derive(Clone, strum::Display)]
+pub enum Priority {
+    Low,
+    Normal,
+    High,
+    Critical,
+}
+
 #[derive(Clone)]
 pub struct Task {
     pub id: Id,
     pub title: String,
+    pub priority: Priority,
 }
 
 impl Task {
@@ -28,6 +37,7 @@ impl Task {
         Self {
             id: id,
             title: title.into(),
+            priority: Priority::Normal,
         }
     }
 }

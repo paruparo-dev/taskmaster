@@ -3,7 +3,10 @@ use iced::{
     widget::{button, column, container, row, space, text},
 };
 
-use crate::paruparo::{custom::styles, models};
+use crate::paruparo::{
+    custom::{defaults, styles},
+    models,
+};
 
 #[derive(Clone)]
 pub struct Modal {
@@ -43,15 +46,15 @@ impl Modal {
         };
         let modal_header = container(text("Confirm Deletion?").align_y(Alignment::Center))
             .center_x(200)
-            .padding(padding::horizontal(10));
+            .padding(padding::horizontal(defaults::PADDING));
         let cancel_button = button(
             text("Cancel")
                 .align_x(Alignment::Center)
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(30)
-        .padding(padding::horizontal(10))
+        .height(defaults::ELEMENT_HEIGHT)
+        .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::Cancelled);
         let add_button = button(
@@ -60,16 +63,16 @@ impl Modal {
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(30)
-        .padding(padding::horizontal(10))
+        .height(defaults::ELEMENT_HEIGHT)
+        .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::Confirmed(id));
         // UI LAYOUT
         container(column![modal_header, row![cancel_button, add_button].spacing(5)].spacing(5))
             .center_x(Length::Shrink)
             .center_y(Length::Shrink)
-            .padding(10)
-            .style(styles::framed)
+            .padding(defaults::PADDING)
+            .style(styles::framed_label)
             .into()
     }
 }
