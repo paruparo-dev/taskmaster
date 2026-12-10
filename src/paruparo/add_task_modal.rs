@@ -1,9 +1,9 @@
 use iced::{
     Alignment, Element, Length, padding,
-    widget::{Id, column, container, operation, row, text, text_input},
+    widget::{Id, button, column, container, operation, row, text, text_input},
 };
 
-use crate::paruparo::custom;
+use crate::paruparo::custom::styles;
 
 const TEXT_INPUT_ID: Id = Id::new("new_task_title_input");
 
@@ -47,51 +47,52 @@ impl Modal {
         }
     }
     pub fn view(&self) -> Element<'_, Message> {
+        // UI PARTS
         let can_submit = !self.input.trim().is_empty();
-        custom::frame(
+        let modal_title = container(text("Add New Task").align_y(Alignment::Center))
+            .center_x(Length::Fill)
+            .padding(padding::horizontal(10));
+        let input_field = container(
+            text_input("New task", &self.input)
+                .id(TEXT_INPUT_ID)
+                .width(Length::Fill)
+                .on_input(Message::InputChanged)
+                .on_submit_maybe(can_submit.then_some(Message::Submitted(self.input.to_owned()))),
+        )
+        .center_x(200);
+        let cancel_button = button(
+            text("Cancel")
+                .align_x(Alignment::Center)
+                .align_y(Alignment::Center),
+        )
+        .width(Length::FillPortion(2))
+        .height(30)
+        .padding(padding::horizontal(10))
+        .style(styles::framed_button)
+        .on_press(Message::Cancelled);
+        let add_button = button(
+            text("Add")
+                .align_x(Alignment::Center)
+                .align_y(Alignment::Center),
+        )
+        .width(Length::FillPortion(2))
+        .height(30)
+        .padding(padding::horizontal(10))
+        .style(styles::framed_button)
+        .on_press_maybe(can_submit.then_some(Message::Submitted(self.input.to_owned())));
+        // UI LAYOUT
+        container(
             column![
-                container(text("Add New Task").align_y(Alignment::Center))
-                    .center_x(Length::Fill)
-                    .padding(padding::horizontal(10)),
-                container(
-                    text_input("New task", &self.input)
-                        .id(TEXT_INPUT_ID)
-                        .width(Length::Fill)
-                        .on_input(Message::InputChanged)
-                        .on_submit_maybe(
-                            can_submit.then_some(Message::Submitted(self.input.to_owned()))
-                        )
-                )
-                .center_x(200),
-                row![
-                    custom::framed_button(
-                        text("Cancel")
-                            .align_x(Alignment::Center)
-                            .align_y(Alignment::Center)
-                    )
-                    .width(Length::FillPortion(2))
-                    .height(30)
-                    .padding(padding::horizontal(10))
-                    .on_press(Message::Cancelled),
-                    custom::framed_button(
-                        text("Add")
-                            .align_x(Alignment::Center)
-                            .align_y(Alignment::Center)
-                    )
-                    .width(Length::FillPortion(2))
-                    .height(30)
-                    .padding(padding::horizontal(10))
-                    .on_press_maybe(
-                        can_submit.then_some(Message::Submitted(self.input.to_owned()))
-                    )
-                ]
-                .spacing(5)
+                modal_title,
+                input_field,
+                row![cancel_button, add_button].spacing(5)
             ]
             .spacing(5),
         )
         .center_x(Length::Shrink)
         .center_y(Length::Shrink)
         .padding(10)
+        .style(styles::framed)
         .into()
     }
 }

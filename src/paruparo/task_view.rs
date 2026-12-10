@@ -1,9 +1,9 @@
 use iced::{
     Alignment, Element, Length, padding,
-    widget::{column, container, row, text},
+    widget::{button, column, container, row, text},
 };
 
-use crate::paruparo::{custom, models};
+use crate::paruparo::{custom::styles, models};
 
 #[derive(Default)]
 pub struct Panel {
@@ -32,34 +32,44 @@ impl Panel {
         }
     }
     pub fn view<'a>(&self, task: &'a models::Task) -> Element<'a, Message> {
+        // UI PARTS
+        let return_button = button(
+            text("<")
+                .align_x(Alignment::Center)
+                .align_y(Alignment::Center),
+        )
+        .width(30)
+        .height(30)
+        .padding(padding::horizontal(10))
+        .style(styles::framed_button)
+        .on_press(Message::ReturnButtonPressed);
+        let task_id_frame = container(text(&task.id))
+            .center(30)
+            .padding(padding::horizontal(10))
+            .style(styles::framed);
+        let task_title_frame = container(text(&task.title))
+            .align_left(Length::Fill)
+            .center_y(30)
+            .padding(padding::horizontal(10))
+            .style(styles::framed);
+        let delete_task_button = button(
+            text("-")
+                .align_x(Alignment::Center)
+                .align_y(Alignment::Center),
+        )
+        .width(30)
+        .height(30)
+        .padding(padding::horizontal(10))
+        .style(styles::framed_button)
+        .on_press(Message::DeleteTaskButtonPressed(task.id));
+        // UI LAYOUT
         container(
             column![
                 row![
-                    custom::framed_button(
-                        text("<")
-                            .align_x(Alignment::Center)
-                            .align_y(Alignment::Center),
-                    )
-                    .width(30)
-                    .height(30)
-                    .padding(padding::horizontal(10))
-                    .on_press(Message::ReturnButtonPressed),
-                    custom::frame(text(&task.id))
-                        .center(30)
-                        .padding(padding::horizontal(10)),
-                    custom::frame(text(&task.title))
-                        .align_left(Length::Fill)
-                        .center_y(30)
-                        .padding(padding::horizontal(10)),
-                    custom::framed_button(
-                        text("-")
-                            .align_x(Alignment::Center)
-                            .align_y(Alignment::Center)
-                    )
-                    .width(30)
-                    .height(30)
-                    .padding(padding::horizontal(10))
-                    .on_press(Message::DeleteTaskButtonPressed(task.id))
+                    return_button,
+                    task_id_frame,
+                    task_title_frame,
+                    delete_task_button
                 ]
                 .width(Length::Fill)
                 .spacing(self.padding)

@@ -2,7 +2,7 @@ use std::borrow::Cow;
 
 use iced::widget::text::IntoFragment;
 
-#[derive(Default, Clone, Copy, PartialEq)]
+#[derive(Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Id(u64);
 
 impl Id {
@@ -17,6 +17,7 @@ impl<'a> IntoFragment<'a> for &'a Id {
     }
 }
 
+#[derive(Clone)]
 pub struct Task {
     pub id: Id,
     pub title: String,

@@ -3,10 +3,11 @@ use iced::{
     widget::{Stack, container, mouse_area, opaque, space},
 };
 
-use crate::paruparo::{add_task_modal, models, task_list, task_view};
+use crate::paruparo::{add_task_modal, delete_task_modal, models, task_list, task_view};
 
 pub struct App {
     tasks: Vec<models::Task>,
+    cached_tasks: Vec<models::Task>,
     next_task_id: u64,
     active_task_id: Option<models::Id>,
     central_panel: Panel,
@@ -22,20 +23,23 @@ enum Panel {
 
 enum Modal {
     AddTask(add_task_modal::Modal),
+    DeleteTask(delete_task_modal::Modal),
 }
 
 #[derive(Clone)]
 pub enum Message {
     TaskList(task_list::Message),
     TaskView(task_view::Message),
-    AddTaskModal(add_task_modal::Message),
     CloseActiveModal,
+    AddTaskModal(add_task_modal::Message),
+    DeleteTaskModal(delete_task_modal::Message),
 }
 
 impl App {
     pub fn boot() -> Self {
         Self {
             tasks: Vec::new(),
+            cached_tasks: Vec::new(),
             next_task_id: 1,
             active_task_id: None,
             central_panel: Panel::TaskList,
@@ -50,7 +54,7 @@ impl App {
                 task_list::Request::None => iced::Task::none(),
                 task_list::Request::AddTask => {
                     let (modal, task) = add_task_modal::Modal::open();
-                    self.active_modal = Some(Modal::AddTask(modal));
+                    self.open_modal(Modal::AddTask(modal));
                     task.map(Message::AddTaskModal)
                 }
                 task_list::Request::ViewTask(id) => {
@@ -59,7 +63,11 @@ impl App {
                     iced::Task::none()
                 }
                 task_list::Request::DeleteTask(id) => {
-                    self.delete_task(id);
+                    self.open_modal(Modal::DeleteTask(delete_task_modal::Modal::open(id)));
+                    iced::Task::none()
+                }
+                task_list::Request::SortList => {
+                    self.reload_cached_tasks();
                     iced::Task::none()
                 }
             },
@@ -71,11 +79,14 @@ impl App {
                     iced::Task::none()
                 }
                 task_view::Request::DeleteTask(id) => {
-                    self.delete_task(id);
-                    self.central_panel = Panel::TaskList;
+                    self.open_modal(Modal::DeleteTask(delete_task_modal::Modal::open(id)));
                     iced::Task::none()
                 }
             },
+            Message::CloseActiveModal => {
+                self.close_modal();
+                iced::Task::none()
+            }
             Message::AddTaskModal(message) => {
                 let Some(Modal::AddTask(modal)) = &mut self.active_modal else {
                     return iced::Task::none();
@@ -84,24 +95,46 @@ impl App {
                     add_task_modal::Action::None => iced::Task::none(),
                     add_task_modal::Action::Confirmed(title) => {
                         self.add_task(title);
-                        self.active_modal = None;
+                        self.close_modal();
                         iced::Task::none()
                     }
                     add_task_modal::Action::Cancelled => {
-                        self.active_modal = None;
+                        self.close_modal();
                         iced::Task::none()
                     }
                 }
             }
-            Message::CloseActiveModal => {
-                self.active_modal = None;
-                iced::Task::none()
+            Message::DeleteTaskModal(message) => {
+                let Some(Modal::DeleteTask(modal)) = &mut self.active_modal else {
+                    return iced::Task::none();
+                };
+                match modal.update(message) {
+                    delete_task_modal::Action::None => iced::Task::none(),
+                    delete_task_modal::Action::Confirmed(id) => {
+                        let deleting_viewed_task = matches!(self.central_panel, Panel::TaskView)
+                            && self.active_task_id == Some(id);
+                        self.delete_task(id);
+                        self.close_modal();
+                        if deleting_viewed_task {
+                            self.active_task_id = None;
+                            self.central_panel = Panel::TaskList;
+                        }
+                        iced::Task::none()
+                    }
+                    delete_task_modal::Action::Cancelled => {
+                        self.close_modal();
+                        iced::Task::none()
+                    }
+                }
             }
         }
     }
     pub fn view(&self) -> Element<'_, Message> {
         let panel = match self.central_panel {
-            Panel::TaskList => self.task_list.view(&self.tasks).map(Message::TaskList),
+            Panel::TaskList => self
+                .task_list
+                .view(&self.cached_tasks)
+                .map(Message::TaskList),
             Panel::TaskView => {
                 let Some(task) = self
                     .tasks
@@ -122,6 +155,11 @@ impl App {
                 modal.view().map(Message::AddTaskModal),
                 Message::CloseActiveModal,
             ),
+            Modal::DeleteTask(modal) => show_modal(
+                panel,
+                modal.view().map(Message::DeleteTaskModal),
+                Message::CloseActiveModal,
+            ),
         }
     }
     fn add_task(&mut self, title: impl Into<String>) {
@@ -130,9 +168,28 @@ impl App {
             title.into(),
         ));
         self.next_task_id += 1;
+        self.reload_cached_tasks();
     }
     fn delete_task(&mut self, id: models::Id) {
         self.tasks.retain(|task| task.id != id);
+        self.reload_cached_tasks();
+    }
+    fn reload_cached_tasks(&mut self) {
+        self.cached_tasks = self.tasks.clone();
+        match self.task_list.sort_option {
+            task_list::SortOption::Id => {
+                self.cached_tasks.sort_by_key(|task| task.id);
+            }
+            task_list::SortOption::Title => {
+                self.cached_tasks.sort_by(|a, b| a.title.cmp(&b.title));
+            }
+        }
+    }
+    fn open_modal(&mut self, modal: Modal) {
+        self.active_modal = Some(modal);
+    }
+    fn close_modal(&mut self) {
+        self.active_modal = None;
     }
 }
 
