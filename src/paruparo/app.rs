@@ -66,6 +66,13 @@ impl App {
                     self.open_modal(Modal::DeleteTask(delete_task_modal::Modal::open(id)));
                     iced::Task::none()
                 }
+                task_list::Request::ChangeTaskPriority(id, priority) => {
+                    let Some(task) = self.get_mut_task_by_id(id) else {
+                        return iced::Task::none();
+                    };
+                    task.priority = priority;
+                    iced::Task::none()
+                }
             },
             Message::TaskView(message) => match self.task_view.update(message) {
                 task_view::Request::None => iced::Task::none(),
@@ -161,23 +168,13 @@ impl App {
             title.into(),
         ));
         self.next_task_id += 1;
-        // self.reload_cached_tasks();
     }
     fn delete_task(&mut self, id: models::Id) {
         self.tasks.retain(|task| task.id != id);
-        // self.reload_cached_tasks();
     }
-    // fn reload_cached_tasks(&mut self) {
-    //     self.cached_tasks = self.tasks.clone();
-    //     match self.task_list.sort_option {
-    //         task_list::SortOption::Id => {
-    //             self.cached_tasks.sort_by_key(|task| task.id);
-    //         }
-    //         task_list::SortOption::Title => {
-    //             self.cached_tasks.sort_by(|a, b| a.title.cmp(&b.title));
-    //         }
-    //     }
-    // }
+    fn get_mut_task_by_id(&mut self, id: models::Id) -> Option<&mut models::Task> {
+        self.tasks.iter_mut().find(|task| task.id == id)
+    }
     fn open_modal(&mut self, modal: Modal) {
         self.active_modal = Some(modal);
     }

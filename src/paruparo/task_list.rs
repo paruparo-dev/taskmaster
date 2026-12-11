@@ -1,6 +1,8 @@
+use std::iter;
+
 use iced::{
     Alignment, Element, Length, padding,
-    widget::{Column, button, column, container, pick_list, row, text},
+    widget::{Column, button, container, pick_list, row, space, text},
 };
 use strum::VariantArray;
 
@@ -20,12 +22,28 @@ pub enum SortOption {
     #[default]
     Id,
     Title,
+    Priority,
 }
 
-#[derive(Default, Clone, Copy, PartialEq, Eq, VariantArray, strum::Display)]
+#[derive(Default, Clone, Copy, PartialEq, Eq, strum::Display)]
 pub enum FilterOption {
     #[default]
-    None,
+    All,
+    #[strum(to_string = "{0}")]
+    Priority(models::Priority),
+}
+
+impl FilterOption {
+    pub fn options() -> Vec<Self> {
+        iter::once(Self::All)
+            .chain(
+                models::Priority::VARIANTS
+                    .iter()
+                    .cloned()
+                    .map(Self::Priority),
+            )
+            .collect()
+    }
 }
 
 #[derive(Default)]
@@ -35,6 +53,7 @@ pub enum Request {
     AddTask,
     ViewTask(models::Id),
     DeleteTask(models::Id),
+    ChangeTaskPriority(models::Id, models::Priority),
 }
 
 #[derive(Clone)]
@@ -43,6 +62,8 @@ pub enum Message {
     ViewTaskButtonPressed(models::Id),
     DeleteTaskButtonPressed(models::Id),
     SortOptionChanged(SortOption),
+    FilterOptionChanged(FilterOption),
+    TaskPriorityChanged(models::Id, models::Priority),
 }
 
 impl Panel {
@@ -55,13 +76,25 @@ impl Panel {
                 self.sort_option = option;
                 Request::None
             }
+            Message::FilterOptionChanged(option) => {
+                self.filter_option = option;
+                Request::None
+            }
+            Message::TaskPriorityChanged(id, priority) => Request::ChangeTaskPriority(id, priority),
         }
     }
     pub fn view<'a>(&self, tasks: &'a [models::Task]) -> Element<'a, Message> {
-        let mut sorted_tasks: Vec<&models::Task> = tasks.iter().collect();
+        let mut displayed_tasks: Vec<&models::Task> = tasks.iter().collect();
         match self.sort_option {
-            SortOption::Id => sorted_tasks.sort_by_key(|task| task.id),
-            SortOption::Title => sorted_tasks.sort_by(|a, b| a.title.cmp(&b.title)),
+            SortOption::Id => displayed_tasks.sort_by_key(|task| task.id),
+            SortOption::Title => displayed_tasks.sort_by(|a, b| a.title.cmp(&b.title)),
+            SortOption::Priority => displayed_tasks.sort_by(|a, b| b.priority.cmp(&a.priority)),
+        }
+        match self.filter_option {
+            FilterOption::All => {}
+            FilterOption::Priority(priority) => {
+                displayed_tasks.retain(|task| task.priority == priority)
+            }
         }
         // UI PARTS
         let add_task_button = button(
@@ -71,7 +104,7 @@ impl Panel {
         )
         .width(defaults::SYMMETRIC_SIZE)
         .height(defaults::ELEMENT_HEIGHT)
-        .padding(10)
+        .padding(defaults::PADDING)
         .style(styles::framed_button)
         .on_press(Message::AddTaskButtonPressed);
         let sort_label = container(text("Sort"))
@@ -85,35 +118,62 @@ impl Panel {
                 Message::SortOptionChanged,
             )
             .placeholder("Sort")
-            .text_line_height(iced::Pixels(defaults::PICKLIST_LINE_HEIGHT))
-            .padding([defaults::PICKLIST_PADDING_HEIGHT, defaults::PADDING as u16])
+            .text_line_height(iced::Pixels(defaults::PICK_LIST_LINE_HEIGHT))
+            .padding([defaults::PICK_LIST_PADDING_HEIGHT, defaults::PADDING as u16])
+            .style(styles::framed_pick_list)
+            .menu_style(styles::framed_menu_style),
+        )
+        .height(defaults::ELEMENT_HEIGHT)
+        .align_y(Alignment::Center);
+        let filter_label = container(text("Filter"))
+            .center_y(defaults::ELEMENT_HEIGHT)
+            .padding(padding::horizontal(defaults::PADDING))
+            .style(styles::framed_label);
+        let filter_pick_list = container(
+            pick_list(
+                FilterOption::options(),
+                Some(self.filter_option),
+                Message::FilterOptionChanged,
+            )
+            .placeholder("Filter")
+            .text_line_height(iced::Pixels(defaults::PICK_LIST_LINE_HEIGHT))
+            .padding([defaults::PICK_LIST_PADDING_HEIGHT, defaults::PADDING as u16])
             .style(styles::framed_pick_list)
             .menu_style(styles::framed_menu_style),
         )
         .height(defaults::ELEMENT_HEIGHT)
         .align_y(Alignment::Center);
         let priority_label = container(text("Priority"))
-            .center_x(defaults::LABEL_WIDTH)
+            .align_left(defaults::PICK_LIST_WIDTH)
             .center_y(defaults::ELEMENT_HEIGHT)
             .padding(padding::horizontal(defaults::PADDING))
             .style(styles::framed_label);
         // UI LAYOUT
         container(
-            column![
+            Column::with_children([
                 row![
                     add_task_button,
                     elements::framed_gap(Length::Fill, defaults::ELEMENT_HEIGHT),
                     sort_label,
-                    sort_pick_list
+                    sort_pick_list,
+                    filter_label,
+                    filter_pick_list,
                 ]
-                .width(Length::Fill),
-                row![
-                    elements::framed_gap(Length::Fill, defaults::ELEMENT_HEIGHT),
-                    priority_label,
-                    elements::framed_gap(defaults::WIDTH, defaults::ELEMENT_HEIGHT)
-                ]
-                .width(Length::Fill),
-                Column::with_children(sorted_tasks.iter().map(|task| {
+                .width(Length::Fill)
+                .into(),
+                if !displayed_tasks.is_empty() {
+                    row![
+                        elements::framed_gap(Length::Fill, defaults::ELEMENT_HEIGHT),
+                        priority_label,
+                        elements::framed_gap(defaults::WIDTH, defaults::ELEMENT_HEIGHT)
+                    ]
+                    .width(Length::Fill)
+                    .into()
+                } else {
+                    space().into()
+                },
+                Column::with_children(displayed_tasks.iter().map(|task| {
+                    let task_id = task.id;
                     // UI PARTS
                     let task_id_label = container(text(&task.id))
                         .center(defaults::SYMMETRIC_SIZE)
@@ -125,11 +185,19 @@ impl Panel {
                         .padding(padding::horizontal(defaults::PADDING))
                         .style(styles::framed_button)
                         .on_press(Message::ViewTaskButtonPressed(task.id));
-                    let task_priority_display = container(text(task.priority.to_string()))
-                        .center_x(defaults::LABEL_WIDTH)
-                        .center_y(defaults::ELEMENT_HEIGHT)
-                        .padding(padding::horizontal(defaults::PADDING))
-                        .style(styles::framed_label);
+                    let task_priority_pick_list = container(
+                        pick_list(
+                            models::Priority::VARIANTS,
+                            Some(&task.priority),
+                            move |priority| Message::TaskPriorityChanged(task_id, priority),
+                        )
+                        .placeholder("Filter")
+                        .width(defaults::PICK_LIST_WIDTH)
+                        .text_line_height(iced::Pixels(defaults::PICK_LIST_LINE_HEIGHT))
+                        .padding([defaults::PICK_LIST_PADDING_HEIGHT, defaults::PADDING as u16])
+                        .style(styles::framed_pick_list)
+                        .menu_style(styles::framed_menu_style),
+                    );
                     let delete_task_button = button(
                         text("-")
                             .align_x(Alignment::Center)
@@ -144,14 +212,15 @@ impl Panel {
                     row![
                         task_id_label,
                         task_title_label,
-                        task_priority_display,
+                        task_priority_pick_list,
                         delete_task_button
                     ]
                     .width(Length::Fill)
                     .into()
                 }))
                 .width(Length::Fill)
-            ]
+                .into(),
+            ])
             .width(Length::Fill),
         )
         .center_x(Length::Fill)

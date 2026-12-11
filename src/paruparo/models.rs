@@ -1,6 +1,7 @@
 use std::borrow::Cow;
 
 use iced::widget::text::IntoFragment;
+use strum::VariantArray;
 
 #[derive(Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Id(u64);
@@ -17,7 +18,7 @@ impl<'a> IntoFragment<'a> for &'a Id {
     }
 }
 
-#[derive(Clone, strum::Display)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, VariantArray, strum::Display)]
 pub enum Priority {
     Low,
     Normal,

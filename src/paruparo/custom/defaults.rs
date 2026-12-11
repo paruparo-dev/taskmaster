@@ -1,13 +1,17 @@
-pub const SYMMETRIC_SIZE: f32 = 40.0;
-pub const WIDTH: f32 = 40.0;
-pub const HEIGHT: f32 = 40.0;
-pub const PICKLIST_LINE_HEIGHT: f32 = 16.0;
-pub const PICKLIST_PADDING_HEIGHT: u16 = ((HEIGHT - PICKLIST_LINE_HEIGHT) / 2.0) as u16;
+pub const SYMMETRIC_SIZE: f32 = 30.0;
+pub const WIDTH: f32 = SYMMETRIC_SIZE;
+pub const HEIGHT: f32 = SYMMETRIC_SIZE;
 pub const TEXT_INPUT_LINE_HEIGHT: f32 = 2.0;
 pub const PADDING: f32 = 10.0;
 
 // GLOBAL
-pub const ELEMENT_HEIGHT: f32 = 40.0;
+pub const ELEMENT_HEIGHT: f32 = 30.0;
 
 // LABELS
+#[allow(dead_code)]
 pub const LABEL_WIDTH: f32 = 70.0;
+
+// PICK LIST
+pub const PICK_LIST_WIDTH: f32 = 100.0;
+pub const PICK_LIST_LINE_HEIGHT: f32 = 16.0;
+pub const PICK_LIST_PADDING_HEIGHT: u16 = ((HEIGHT - PICK_LIST_LINE_HEIGHT) / 2.0) as u16;
