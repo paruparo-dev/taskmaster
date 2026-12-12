@@ -3,7 +3,9 @@ use iced::{
     widget::{Stack, container, mouse_area, opaque, space},
 };
 
-use crate::paruparo::{add_task_modal, delete_task_modal, models, task_list, task_view};
+use crate::paruparo::{
+    add_task_modal, delete_task_modal, models, rename_task_modal, task_list, task_view,
+};
 
 pub struct App {
     tasks: Vec<models::Task>,
@@ -24,6 +26,7 @@ enum Panel {
 enum Modal {
     AddTask(add_task_modal::Modal),
     DeleteTask(delete_task_modal::Modal),
+    RenameTask(rename_task_modal::Modal),
 }
 
 #[derive(Clone)]
@@ -33,6 +36,7 @@ pub enum Message {
     CloseActiveModal,
     AddTaskModal(add_task_modal::Message),
     DeleteTaskModal(delete_task_modal::Message),
+    RenameTaskModal(rename_task_modal::Message),
 }
 
 impl App {
@@ -72,6 +76,11 @@ impl App {
                     };
                     task.priority = priority;
                     iced::Task::none()
+                }
+                task_list::Request::RenameTask(id, title) => {
+                    let (modal, task) = rename_task_modal::Modal::open(id, title);
+                    self.open_modal(Modal::RenameTask(modal));
+                    task.map(Message::RenameTaskModal)
                 }
             },
             Message::TaskView(message) => match self.task_view.update(message) {
@@ -130,6 +139,23 @@ impl App {
                     }
                 }
             }
+            Message::RenameTaskModal(message) => {
+                let Some(Modal::RenameTask(modal)) = &mut self.active_modal else {
+                    return iced::Task::none();
+                };
+                match modal.update(message) {
+                    rename_task_modal::Action::None => iced::Task::none(),
+                    rename_task_modal::Action::Confirmed(id, new_title) => {
+                        self.rename_task(id, &new_title);
+                        self.close_modal();
+                        iced::Task::none()
+                    }
+                    rename_task_modal::Action::Cancelled => {
+                        self.close_modal();
+                        iced::Task::none()
+                    }
+                }
+            }
         }
     }
     pub fn view(&self) -> Element<'_, Message> {
@@ -160,6 +186,11 @@ impl App {
                 modal.view().map(Message::DeleteTaskModal),
                 Message::CloseActiveModal,
             ),
+            Modal::RenameTask(modal) => show_modal(
+                panel,
+                modal.view().map(Message::RenameTaskModal),
+                Message::CloseActiveModal,
+            ),
         }
     }
     fn add_task(&mut self, title: impl Into<String>) {
@@ -171,6 +202,14 @@ impl App {
     }
     fn delete_task(&mut self, id: models::Id) {
         self.tasks.retain(|task| task.id != id);
+    }
+    fn rename_task<'a>(&mut self, id: models::Id, new_title: &'a str) {
+        let task = self.get_mut_task_by_id(id).unwrap();
+        task.title = new_title.to_owned();
+    }
+    #[allow(dead_code)]
+    fn get_task_by_id(&self, id: models::Id) -> Option<&models::Task> {
+        self.tasks.iter().find(|task| task.id == id)
     }
     fn get_mut_task_by_id(&mut self, id: models::Id) -> Option<&mut models::Task> {
         self.tasks.iter_mut().find(|task| task.id == id)

@@ -40,10 +40,10 @@ impl Modal {
         }
     }
     pub fn view(&self) -> Element<'_, Message> {
-        // UI PARTS
         let Some(id) = self.id_to_delete else {
             return space().into();
         };
+        // UI PARTS
         let modal_header = container(text("Confirm Deletion?").align_y(Alignment::Center))
             .center_x(200)
             .padding(padding::horizontal(defaults::PADDING));
@@ -53,26 +53,26 @@ impl Modal {
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(defaults::ELEMENT_HEIGHT)
+        .height(defaults::HEIGHT)
         .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::Cancelled);
-        let add_button = button(
+        let confirm_button = button(
             text("Delete")
                 .align_x(Alignment::Center)
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(defaults::ELEMENT_HEIGHT)
+        .height(defaults::HEIGHT)
         .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::Confirmed(id));
         // UI LAYOUT
-        container(column![modal_header, row![cancel_button, add_button].spacing(5)].spacing(5))
+        container(column![modal_header, row![cancel_button, confirm_button].spacing(5)].spacing(5))
             .center_x(Length::Shrink)
             .center_y(Length::Shrink)
             .padding(defaults::PADDING)
-            .style(styles::framed_label)
+            .style(styles::framed)
             .into()
     }
 }

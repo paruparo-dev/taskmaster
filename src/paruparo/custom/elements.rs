@@ -12,5 +12,5 @@ pub fn framed_gap<'a, Message: 'a>(
     container(space())
         .width(width)
         .height(height)
-        .style(styles::framed_label)
+        .style(styles::framed)
 }

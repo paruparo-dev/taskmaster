@@ -1,5 +1,5 @@
 use iced::{
-    Alignment, Element, Length, padding,
+    Alignment, Element, Length, Pixels, padding,
     widget::{Id, button, column, container, operation, row, text, text_input},
 };
 
@@ -56,7 +56,11 @@ impl Modal {
             text_input("New task", &self.input)
                 .id(TEXT_INPUT_ID)
                 .width(Length::Fill)
-                .line_height(defaults::TEXT_INPUT_LINE_HEIGHT)
+                .line_height(Pixels(defaults::TEXT_INPUT_LINE_HEIGHT))
+                .padding([
+                    defaults::TEXT_INPUT_PADDING_HEIGHT,
+                    defaults::PADDING as u16,
+                ])
                 .on_input(Message::InputChanged)
                 .on_submit_maybe(can_submit.then_some(Message::Submitted(self.input.to_owned()))),
         )
@@ -67,17 +71,17 @@ impl Modal {
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(defaults::ELEMENT_HEIGHT)
+        .height(defaults::HEIGHT)
         .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::Cancelled);
-        let add_button = button(
+        let confirm_button = button(
             text("Add")
                 .align_x(Alignment::Center)
                 .align_y(Alignment::Center),
         )
         .width(Length::FillPortion(2))
-        .height(defaults::ELEMENT_HEIGHT)
+        .height(defaults::HEIGHT)
         .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press_maybe(can_submit.then_some(Message::Submitted(self.input.to_owned())));
@@ -86,14 +90,14 @@ impl Modal {
             column![
                 modal_title,
                 title_input,
-                row![cancel_button, add_button].spacing(5)
+                row![cancel_button, confirm_button].spacing(5)
             ]
             .spacing(5),
         )
         .center_x(Length::Shrink)
         .center_y(Length::Shrink)
         .padding(defaults::PADDING)
-        .style(styles::framed_label)
+        .style(styles::framed)
         .into()
     }
 }

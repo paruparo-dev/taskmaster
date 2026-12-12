@@ -39,27 +39,27 @@ impl Panel {
                 .align_x(Alignment::Center)
                 .align_y(Alignment::Center),
         )
-        .width(defaults::SYMMETRIC_SIZE)
-        .height(defaults::ELEMENT_HEIGHT)
+        .width(defaults::SIZE)
+        .height(defaults::HEIGHT)
         .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::ReturnButtonPressed);
         let task_id_frame = container(text(&task.id))
-            .center(defaults::SYMMETRIC_SIZE)
+            .center(defaults::SIZE)
             .padding(padding::horizontal(defaults::PADDING))
-            .style(styles::framed_label);
+            .style(styles::framed);
         let task_title_frame = container(text(&task.title))
             .align_left(Length::Fill)
-            .center_y(defaults::ELEMENT_HEIGHT)
+            .center_y(defaults::HEIGHT)
             .padding(padding::horizontal(defaults::PADDING))
-            .style(styles::framed_label);
+            .style(styles::framed);
         let delete_task_button = button(
             text("-")
                 .align_x(Alignment::Center)
                 .align_y(Alignment::Center),
         )
-        .width(defaults::SYMMETRIC_SIZE)
-        .height(defaults::ELEMENT_HEIGHT)
+        .width(defaults::SIZE)
+        .height(defaults::HEIGHT)
         .padding(padding::horizontal(defaults::PADDING))
         .style(styles::framed_button)
         .on_press(Message::DeleteTaskButtonPressed(task.id));
